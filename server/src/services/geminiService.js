@@ -34,7 +34,9 @@ export function sanitizeLanguage(raw) {
  */
 export function sanitizePlatformHint(raw) {
   return String(raw || '')
-    .replace(/[^\w\s()–-]/g, '')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/[^\w ()–-]/g, '')
+    .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 30);
 }
