@@ -42,9 +42,6 @@ export default function TripSourceCard({
     setCsvError('');
     setExtractNotice('');
     onSelectTab(tabId);
-    if (tabId === 'sample') {
-      onLoadSampleWeek();
-    }
   }
 
   function handleParseCsv(textToParse) {
@@ -205,15 +202,17 @@ export default function TripSourceCard({
         <div className="mt-3.5">
           {activeTab === 'sample' && (
             <div className="rounded-xl border border-dashed border-[#D6CEC2] bg-[#FAF7F2] px-3.5 py-4 text-center">
-              <p className="text-xs font-semibold text-[#3C4248]">
-                {tripCount} trips loaded. Edit any row below or adjust assumptions.
+              <p className="text-xs font-medium text-[#5C636A]">
+                {tripCount > 0
+                  ? `${tripCount} trips currently loaded. You can load the 21-trip illustrative sample week anytime.`
+                  : 'Test TrueTake instantly with 21 clearly labeled illustrative sample trips.'}
               </p>
               <button
                 type="button"
                 onClick={onLoadSampleWeek}
-                className="mt-2 text-xs font-bold text-[#0F6B5D] underline underline-offset-2"
+                className="mt-2.5 rounded-xl bg-[#14191D] px-4 py-2 text-xs font-bold text-white hover:bg-[#273038]"
               >
-                Reload original 21 sample trips
+                Load sample week (21 trips)
               </button>
             </div>
           )}
@@ -415,9 +414,12 @@ export default function TripSourceCard({
       <button
         type="button"
         onClick={onAnalyze}
-        className="w-full rounded-2xl bg-[#B93C10] px-5 py-3.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#9E320C] active:scale-[0.99]"
+        disabled={tripCount === 0}
+        className="w-full rounded-2xl bg-[#B93C10] px-5 py-3.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#9E320C] active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-[#D6CEC2] disabled:text-[#6B7280]"
       >
-        Show my real hourly pay
+        {tripCount === 0
+          ? 'Add at least 1 trip above to analyse'
+          : `Show my real hourly pay (${tripCount} trips)`}
       </button>
     </div>
   );

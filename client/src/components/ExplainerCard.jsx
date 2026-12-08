@@ -23,7 +23,11 @@ export default function ExplainerCard({
           <Sparkles className="h-4 w-4 text-[#0F6B5D]" />
           <h3 className="text-base font-bold text-[#14191D]">What this means for you</h3>
           <span className="rounded-full bg-[#FAF7F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#5C636A]">
-            {explanationSource === 'gemini' ? 'Gemini AI' : 'Plain summary'}
+            {explanationSource === 'gemini'
+              ? 'Gemini AI'
+              : explanationSource === 'groq'
+                ? 'Groq AI'
+                : 'Plain summary'}
           </span>
         </div>
 

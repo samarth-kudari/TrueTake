@@ -103,7 +103,7 @@ TrueTake/
 ## Tech Stack
 
 - **Frontend:** React 19, Vite 7, Tailwind CSS v4 (`@tailwindcss/vite`), Lucide Icons, Noto Sans + Indic script typography, Browser Web Speech API, `localStorage`
-- **Backend:** Node.js, Express 4, `@google/genai` (Gemini `gemini-2.5-flash` default), `dotenv`, `cors`
+- **Backend:** Node.js, Express 4, `@google/genai` (Gemini `gemini-3.5-flash-lite` default), `dotenv`, `cors`
 - **Testing:** Node built-in test runner (`node --test`) for deterministic calculation and CSV parsing verification
 
 ---
@@ -132,7 +132,7 @@ Edit `.env` and add your Google Gemini API key (optional — the deterministic e
 PORT=3001
 CLIENT_ORIGIN=http://localhost:5173
 GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 ### 3. Run Locally

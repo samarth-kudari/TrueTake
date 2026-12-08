@@ -19,9 +19,26 @@ app.use((_req, res, next) => {
   next();
 });
 
+const allowedOrigins = new Set(
+  [
+    env.clientOrigin,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+    process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : '',
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : '',
+  ].filter(Boolean)
+);
+
 app.use(
   cors({
-    origin: env.clientOrigin,
+    origin(origin, callback) {
+      // Allow same-origin/server-to-server requests (no Origin) or explicit allowed origins
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Origin not allowed by CORS'));
+    },
     methods: ['GET', 'POST'],
   })
 );
@@ -38,9 +55,16 @@ app.use((err, _req, res, _next) => {
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({ error: 'Malformed JSON payload.' });
   }
+  if (err?.message === 'Origin not allowed by CORS') {
+    return res.status(403).json({ error: 'Forbidden origin.' });
+  }
   return res.status(500).json({ error: 'Internal server error.' });
 });
 
-app.listen(env.port, () => {
-  console.log(`TrueTake API running on http://localhost:${env.port}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(env.port, () => {
+    console.log(`TrueTake API running on http://localhost:${env.port}`);
+  });
+}
+
+export default app;

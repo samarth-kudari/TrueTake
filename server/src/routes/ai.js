@@ -6,6 +6,10 @@ import {
   sanitizeLanguage,
   sanitizePlatformHint,
 } from '../services/geminiService.js';
+import {
+  generateGroqExplanation,
+  isGroqConfigured,
+} from '../services/groqService.js';
 import { buildDeterministicFallbackExplanation } from '../services/fallbackExplainer.js';
 
 const router = Router();
@@ -107,38 +111,46 @@ router.post('/explain', async (req, res) => {
     return res.status(400).json({ error: 'Valid summary object is required.' });
   }
 
-  if (!isGeminiConfigured()) {
-    return res.json({
-      source: 'offline-deterministic',
-      language: safeLanguage,
-      text: buildDeterministicFallbackExplanation({
+  if (isGeminiConfigured()) {
+    try {
+      const text = await generatePlainLanguageExplanation({
         summary: safeSummary,
         language: safeLanguage,
-      }),
-    });
+      });
+      return res.json({
+        source: 'gemini',
+        language: safeLanguage,
+        text,
+      });
+    } catch (err) {
+      console.error('Gemini explain error:', err.message);
+    }
   }
 
-  try {
-    const text = await generatePlainLanguageExplanation({
-      summary: safeSummary,
-      language: safeLanguage,
-    });
-    return res.json({
-      source: 'gemini',
-      language: safeLanguage,
-      text,
-    });
-  } catch (err) {
-    console.error('Gemini explain error:', err.message);
-    return res.json({
-      source: 'offline-deterministic',
-      language: safeLanguage,
-      text: buildDeterministicFallbackExplanation({
+  if (isGroqConfigured()) {
+    try {
+      const text = await generateGroqExplanation({
         summary: safeSummary,
         language: safeLanguage,
-      }),
-    });
+      });
+      return res.json({
+        source: 'groq',
+        language: safeLanguage,
+        text,
+      });
+    } catch (err) {
+      console.error('Groq explain error:', err.message);
+    }
   }
+
+  return res.json({
+    source: 'offline-deterministic',
+    language: safeLanguage,
+    text: buildDeterministicFallbackExplanation({
+      summary: safeSummary,
+      language: safeLanguage,
+    }),
+  });
 });
 
 export default router;
