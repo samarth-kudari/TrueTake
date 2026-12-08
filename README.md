@@ -1,6 +1,14 @@
 # TrueTake — Your Real Take-Home Pay
 
+> **Live App:** https://truetake-coral.vercel.app/
 > **One-liner:** Gig workers see a big daily payout, but nobody shows them what they actually take home per hour after petrol, vehicle wear, waiting time, and platform deductions. **TrueTake** makes that number visible in seconds, shows which trips and hours are worth taking, and generates a print-ready Earnings Receipt.
+
+---
+
+## Chosen Vertical
+
+- **Challenge:** PromptWars | Build Solutions That Matter
+- **Vertical / Beneficiary:** **Gig Economy & Delivery / Ride-Hailing Workers** (making real net hourly earnings transparent in the moment without scraping or GPS tracking).
 
 ---
 
@@ -18,11 +26,22 @@ As a result, many long-distance or low-fare trips actually **lose money**, and w
 
 ## Solution Overview
 
-TrueTake follows a zero-jargon, single-screen **`Input → Process → Output`** flow designed for stressed, non-tech-savvy workers on mobile or desktop:
+### Approach and Logic
+TrueTake separates **deterministic financial math** from **scoped AI assistance** so workers never receive hallucinated rupee calculations:
+- **Deterministic Core Math ([`calcTrueTake.js`](client/src/engine/calcTrueTake.js)):** Pure functions compute fuel cost per km (`fuelPrice / mileage`), wear per km, per-trip net profit (`grossPay - deduction - fuelCost - wearCost`), unpaid idle time (`hoursLoggedIn - activeHours`), shift block efficiency (`computeBestHours`), and live threshold filtering (`simulateSkipThreshold`).
+- **Scoped Multimodal & Plain-Language AI ([`geminiService.js`](server/src/services/geminiService.js) + [`groqService.js`](server/src/services/groqService.js)):** Gemini (`gemini-3.5-flash-lite`) parses unstructured payout screenshots into an editable review table and writes a 3-sentence plain-language summary, with Groq (`openai/gpt-oss-20b`) and a deterministic offline explainer ([`fallbackExplainer.js`](server/src/services/fallbackExplainer.js)) as resilient fallbacks.
 
-1. **Deterministic Core Math + Scoped AI (Not a Wrapper):** All fuel, wear, deduction, idle-time, per-trip profit, and what-if recalculations run in pure deterministic JavaScript functions ([`calcTrueTake.js`](client/src/engine/calcTrueTake.js)). Google Gemini is used strictly for what it excels at: reading unstructured earnings screenshots ([`geminiService.js`](server/src/services/geminiService.js)) and summarizing the numbers into 3 plain-language sentences.
-2. **Honesty Guardrail:** Every cost assumption (vehicle preset, fuel price, mileage, wear `₹/km`, logged-in hours, and minimum wage reference) is visible and editable. Demo data is explicitly labeled **`Sample week, not real platform data`**.
-3. **Actionable Evidence:** Workers leave with concrete thresholds (*"Skip trips under ₹9/km"*) and a one-page printable **Earnings Receipt** usable to compare platforms, dispute deductions, or support micro-loan applications.
+### How the Solution Works
+1. **Input (Left Panel):** Workers adjust vehicle/cost assumptions (saved in `localStorage`) and load trips via **Screenshots** (Gemini OCR + manual quick-add), **CSV upload/paste**, or the clearly labeled **Sample week (21 trips)**.
+2. **Process (~2s Staged Analysis):** Visual progress (`Reading trips → Calculating costs → Finding patterns`) executes the deterministic engine and prepares the plain-language explanation.
+3. **Output (Right Panel):** Reveals **Hero Card** (`App payout ₹/hr → Real take-home ₹/hr`), **Waterfall Chart**, **Red/Green Trip List** (with inline edit/delete), live **What-If Slider** (*"Skip trips under ₹X/km"*), **Best Hours** chart, multilingual **Listen** read-aloud (Web Speech API), and a 1-page printable **Earnings Receipt (PDF)**.
+
+## Assumptions Made
+
+Every assumption is explicitly displayed and user-editable in the UI ([`vehiclePresets.js`](client/src/config/vehiclePresets.js)):
+- **Petrol Bike / Scooter (Default):** `₹105/L` petrol, `45 km/L` mileage (`₹2.33/km` fuel), `₹1.50/km` wear & tear, `48` logged-in hours/week, `₹120/hr` minimum wage reference, and `5%` fallback platform cut when per-trip deductions aren't explicitly provided.
+- **Alternative Vehicle Presets:** Electric Scooter (`₹25/charge`, `75 km/charge`, `₹1.10/km` wear), Auto / 3-Wheeler CNG (`₹80/kg`, `28 km/kg`, `₹2.50/km` wear), and Cab / Car (`₹95/unit`, `18 km/unit`, `₹4.00/km` wear).
+- **Sample Data Disclosure:** Sample trips ([`sampleWeek.js`](client/src/data/sampleWeek.js)) are illustrative only and labeled `"Sample week, not real platform data"`—never presented as live platform claims.
 
 ---
 
@@ -163,7 +182,10 @@ npm run build
 | **Every assumption visible & editable** | Compliant — vehicle type, fuel price, mileage, wear `₹/km`, logged-in hours, and min-wage target are all editable. |
 | **Demo data honestly labeled** | Compliant — header badge and data label explicitly state `Sample week, not real platform data`. |
 | **No hardcoded API keys** | Compliant — secrets read exclusively on the backend via `dotenv`; `.gitignore` excludes `.env`. |
-| **Real AI + cleanly separated fallback** | Compliant — `@google/genai` lives in `server/src/services/geminiService.js`; deterministic offline summary lives in `fallbackExplainer.js`. |
+| **Real AI + cleanly separated fallback** | Compliant — `@google/genai` lives in `server/src/services/geminiService.js`; Groq backup in `groqService.js`; deterministic offline summary in `fallbackExplainer.js`. |
+| **Accessibility & Inclusive UX** | Compliant — high-contrast palette, `Noto Sans` + Devanagari/Kannada/Tamil/Telugu fonts, semantic ARIA labels, keyboard-accessible `<dialog>`, and free Web Speech audio read-aloud. |
+| **Security & Efficiency** | Compliant — Express security headers (`X-Frame-Options`, `nosniff`, `Permissions-Policy`), strict CORS, 30 req/min IP rate limiter, prompt/MIME allowlisting, and 0 `npm audit` vulnerabilities. |
+| **Automated Testing** | Compliant — `npm test` runs 8 unit/security tests across deterministic math, CSV sanitization, prompt guards, and rate limiting. |
 
 ---
 
