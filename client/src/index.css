@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+:root {
+  --tt-bg: #faf7f2;
+  --tt-surface: #ffffff;
+  --tt-border: #e7e0d6;
+  --tt-ink: #14191d;
+  --tt-muted: #5c636a;
+  --tt-gold: #f5a623;
+  --tt-terracotta: #b93c10;
+  --tt-terracotta-soft: #fdece6;
+  --tt-teal: #0f6b5d;
+  --tt-teal-soft: #e6f4f1;
+  --tt-amber-pill: #fbf0d9;
+  --tt-amber-ink: #8a5600;
+}
+
+body {
+  background-color: var(--tt-bg);
+  color: var(--tt-ink);
+  font-family:
+    "Noto Sans",
+    "Noto Sans Devanagari",
+    "Noto Sans Kannada",
+    "Noto Sans Tamil",
+    "Noto Sans Telugu",
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+/* Crisp tabular numerals for all ₹ figures */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom What-If range slider matching TrueTake mockups */
+input[type="range"].tt-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"].tt-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #14191d;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgb(20 25 29 / 0.25);
+  cursor: pointer;
+}
+
+input[type="range"].tt-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #14191d;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgb(20 25 29 / 0.25);
+  cursor: pointer;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-receipt-dialog {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .print-receipt-body {
+    padding: 0 !important;
+  }
+}
