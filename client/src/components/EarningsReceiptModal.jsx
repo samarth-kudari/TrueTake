@@ -1,12 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Printer, X } from 'lucide-react';
 import { VEHICLE_PRESETS } from '../config/vehiclePresets';
-
-function formatRs(value) {
-  const rounded = Math.round(value);
-  const abs = Math.abs(rounded).toLocaleString('en-IN');
-  return rounded < 0 ? `−₹${abs}` : `₹${abs}`;
-}
+import { formatRs } from '../utils/formatCurrency';
 
 /**
  * Print-ready one-page Earnings Receipt modal.

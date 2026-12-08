@@ -1,8 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-
-function formatRs(value) {
-  return `₹${Math.round(value).toLocaleString('en-IN')}`;
-}
+import { formatRs } from '../utils/formatCurrency';
 
 /**
  * Interactive What-If slider ("What if I skip weak trips?"):
@@ -26,7 +23,6 @@ export default function WhatIfSlider({
         </span>
       </p>
 
-      {/* Range Slider with Teal Fill */}
       <div className="mt-5">
         <input
           type="range"
@@ -36,6 +32,7 @@ export default function WhatIfSlider({
           value={minPayPerKm}
           onChange={(e) => onChangeMinPayPerKm(Number(e.target.value))}
           aria-label="Skip trips paying under rupees per kilometer"
+          aria-valuetext={`Skip trips under ₹${minPayPerKm} per km: ${simulation.skippedCount} of ${simulation.totalCount} skipped, hourly pay ${formatRs(simulation.afterHourly)}`}
           className="tt-slider w-full cursor-pointer"
           style={{
             background: `linear-gradient(to right, #0F6B5D 0%, #0F6B5D ${fillPct}%, #E7E0D6 ${fillPct}%, #E7E0D6 100%)`,
@@ -47,7 +44,6 @@ export default function WhatIfSlider({
         </div>
       </div>
 
-      {/* Stat Tiles matching mockup */}
       <div className="mt-5 grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-[#FAF7F2] p-3.5">
           <p className="text-xs font-medium text-[#5C636A]">Trips skipped</p>
@@ -60,7 +56,7 @@ export default function WhatIfSlider({
           <p className="text-xs font-medium text-[#0F6B5D]">Real hourly pay</p>
           <p className="tabular-nums mt-1 flex items-center gap-1.5 text-xl font-extrabold text-[#0F6B5D]">
             <span>{formatRs(simulation.beforeHourly)}</span>
-            <ArrowRight className="h-4 w-4 shrink-0" />
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{formatRs(simulation.afterHourly)}</span>
           </p>
         </div>

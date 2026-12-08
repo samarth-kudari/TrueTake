@@ -84,20 +84,27 @@ flowchart LR
 TrueTake/
 ├── .env.example                 # Environment variable template (no secrets committed)
 ├── .gitignore                   # Ignores .env, node_modules, dist, logs
-├── package.json                 # Root workspace scripts (dev, test, build)
+├── package.json                 # Root workspace scripts (postinstall, dev, test, build)
+├── vercel.json                  # Vercel Services routing (/api/* -> Express, /* -> Vite)
 ├── client/                      # React + Vite + Tailwind frontend
 │   └── src/
 │       ├── config/vehiclePresets.js
 │       ├── data/sampleWeek.js
+│       ├── utils/formatCurrency.js
 │       ├── engine/
 │       │   ├── calcTrueTake.js
 │       │   ├── calcTrueTake.test.mjs
+│       │   ├── fallbackSummary.js
 │       │   └── parseTripsCsv.js
-│       ├── hooks/useSpeechSynthesis.js
+│       ├── hooks/
+│       │   ├── useExplanation.js
+│       │   └── useSpeechSynthesis.js
 │       └── components/
 │           ├── Header.jsx
 │           ├── AssumptionsCard.jsx
 │           ├── TripSourceCard.jsx
+│           ├── CsvImportPanel.jsx
+│           ├── ScreenshotImportPanel.jsx
 │           ├── ProcessingBanner.jsx
 │           ├── HeroRevealCard.jsx
 │           ├── WaterfallChart.jsx
@@ -108,12 +115,18 @@ TrueTake/
 │           └── EarningsReceiptModal.jsx
 └── server/                      # Node + Express API proxy
     └── src/
+        ├── app.js
+        ├── index.js
+        ├── server.test.mjs
         ├── config/env.js
+        ├── middleware/rateLimit.js
         ├── routes/
         │   ├── health.js
         │   └── ai.js
         └── services/
+            ├── explanationPrompt.js
             ├── geminiService.js
+            ├── groqService.js
             └── fallbackExplainer.js
 ```
 

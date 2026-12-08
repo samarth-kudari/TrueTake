@@ -34,6 +34,30 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* High-contrast keyboard focus ring across all interactive elements */
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid #0f6b5d;
+  outline-offset: 2px;
+}
+
+/* Accessible skip-to-content link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  background: #14191d;
+  color: #ffffff;
+  padding: 0.65rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: 0 0 0.75rem 0;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
 /* Custom What-If range slider matching TrueTake mockups */
 input[type="range"].tt-slider {
   -webkit-appearance: none;

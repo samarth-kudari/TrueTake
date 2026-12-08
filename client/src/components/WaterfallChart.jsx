@@ -1,19 +1,18 @@
-function formatRs(value) {
-  const abs = Math.round(Math.abs(value));
-  const formatted = abs.toLocaleString('en-IN');
-  return value < 0 ? `−₹${formatted}` : `₹${formatted}`;
-}
+import { formatRs } from '../utils/formatCurrency';
 
 /**
  * Waterfall chart ("Where your ₹X went"):
- * - Desktop (sm+): Vertical stepped waterfall bars matching PDF 2
- * - Mobile (<sm): Compact horizontal bars matching PDF 1
+ * - Desktop (sm+): Vertical stepped waterfall bars
+ * - Mobile (<sm): Compact horizontal bars
  */
 export default function WaterfallChart({ waterfall, totals }) {
   const maxVal = Math.max(totals.gross, 1);
 
   return (
-    <div className="rounded-2xl border border-[#E7E0D6] bg-white p-5 shadow-xs sm:p-6">
+    <section
+      aria-label={`Cost breakdown waterfall from ${formatRs(totals.gross)} gross to ${formatRs(totals.net)} net take-home`}
+      className="rounded-2xl border border-[#E7E0D6] bg-white p-5 shadow-xs sm:p-6"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-base font-bold text-[#14191D]">
           Where your {formatRs(totals.gross)} went
@@ -88,7 +87,6 @@ export default function WaterfallChart({ waterfall, totals }) {
 
             return (
               <div key={step.id} className="flex flex-col items-center">
-                {/* 190px waterfall stage */}
                 <div className="relative h-48 w-full max-w-[84px]">
                   <div
                     className="absolute inset-x-0 flex flex-col items-center transition-all duration-300"
@@ -110,7 +108,6 @@ export default function WaterfallChart({ waterfall, totals }) {
           })}
         </div>
 
-        {/* Category labels below baseline */}
         <div className="mt-2.5 grid grid-cols-5 gap-4 text-center">
           {waterfall.map((step) => (
             <span
@@ -124,6 +121,6 @@ export default function WaterfallChart({ waterfall, totals }) {
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

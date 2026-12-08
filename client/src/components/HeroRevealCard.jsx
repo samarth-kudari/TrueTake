@@ -1,11 +1,8 @@
 import { ArrowRight } from 'lucide-react';
-
-function formatRs(value) {
-  return `₹${Math.round(value).toLocaleString('en-IN')}`;
-}
+import { formatRs } from '../utils/formatCurrency';
 
 /**
- * Dark charcoal hero reveal card matching the TrueTake mobile & desktop mockups:
+ * Dark charcoal hero reveal card:
  * "You think you earn ₹X/hr -> You really take home ₹Y/hr" + gold loss pill.
  */
 export default function HeroRevealCard({ hourly }) {
@@ -13,10 +10,12 @@ export default function HeroRevealCard({ hourly }) {
   const realTakeHome = Math.round(hourly.realTakeHome);
 
   return (
-    <div className="rounded-2xl bg-[#14191D] px-6 py-6 text-white shadow-sm sm:px-7">
+    <section
+      aria-label="Hourly take-home pay comparison"
+      className="rounded-2xl bg-[#14191D] px-6 py-6 text-white shadow-sm sm:px-7"
+    >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-          {/* Gross / Apparent */}
           <div>
             <p className="text-xs font-medium text-slate-300">You think you earn</p>
             <p className="tabular-nums mt-1 text-3xl font-extrabold tracking-tight text-slate-200 line-through decoration-[#F5A623]/80 decoration-2 sm:text-4xl">
@@ -30,7 +29,6 @@ export default function HeroRevealCard({ hourly }) {
             aria-hidden="true"
           />
 
-          {/* Real Take-Home */}
           <div>
             <p className="text-xs font-medium text-slate-300">You really take home</p>
             <p className="tabular-nums mt-1 text-4xl font-extrabold tracking-tight text-[#F5A623] sm:text-5xl">
@@ -40,13 +38,12 @@ export default function HeroRevealCard({ hourly }) {
           </div>
         </div>
 
-        {/* Gold Loss Pill */}
         <div className="shrink-0">
           <span className="inline-block rounded-full bg-[#F5A623] px-4 py-1.5 text-xs font-extrabold text-[#14191D]">
             {hourly.lostPercent}% lost to costs and idle time
           </span>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

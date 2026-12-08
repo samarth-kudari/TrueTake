@@ -1,7 +1,4 @@
-function formatRs(value) {
-  const rounded = Math.round(value);
-  return rounded < 0 ? `−₹${Math.abs(rounded)}` : `₹${rounded}`;
-}
+import { formatRs } from '../utils/formatCurrency';
 
 /**
  * Best Hours chart: displays real take-home ₹ per active hour by shift time block,
@@ -21,7 +18,10 @@ export default function BestHoursCard({ bestHours }) {
   const worstBlock = sortedByPay[sortedByPay.length - 1];
 
   return (
-    <div className="rounded-2xl border border-[#E7E0D6] bg-white p-5 shadow-xs sm:p-6">
+    <section
+      aria-label="Best hours to work breakdown by shift block"
+      className="rounded-2xl border border-[#E7E0D6] bg-white p-5 shadow-xs sm:p-6"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-base font-bold text-[#14191D]">Best hours to work</h3>
         {topBlock && worstBlock && topBlock.timeBlock !== worstBlock.timeBlock && (
@@ -81,6 +81,6 @@ export default function BestHoursCard({ bestHours }) {
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

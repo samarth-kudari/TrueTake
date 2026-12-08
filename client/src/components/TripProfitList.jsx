@@ -1,26 +1,18 @@
 import { useState } from 'react';
-import { Pencil, Trash2, Check, X } from 'lucide-react';
-
-function formatNetRs(value) {
-  const rounded = Math.round(value);
-  const abs = Math.abs(rounded).toLocaleString('en-IN');
-  return rounded < 0 ? `−₹${abs} net` : `+₹${abs} net`;
-}
+import { Pencil, Trash2, Check, X, TrendingDown, TrendingUp } from 'lucide-react';
+import { formatSignedNetRs } from '../utils/formatCurrency';
 
 /**
  * Red/Green trip profitability list ("Trips that cost you money").
- * Flags losing trips first, allows toggling to all trips, and supports inline editing.
+ * Flags losing trips with both color and explicit icon/text cues, and supports inline editing.
  */
 export default function TripProfitList({ trips, losingCount, onUpdateTrip, onDeleteTrip }) {
-  const [filter, setFilter] = useState('worst'); // 'worst' | 'all'
+  const [filter, setFilter] = useState('worst');
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState({ grossPay: '', distanceKm: '', deduction: '' });
 
   const sorted = [...trips].sort((a, b) => a.netProfit - b.netProfit);
-  const visibleTrips =
-    filter === 'worst'
-      ? sorted.slice(0, 6)
-      : trips;
+  const visibleTrips = filter === 'worst' ? sorted.slice(0, 6) : trips;
 
   function startEdit(trip) {
     setEditingId(trip.id);
@@ -52,9 +44,14 @@ export default function TripProfitList({ trips, losingCount, onUpdateTrip, onDel
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-[#E7E0D6] bg-[#FAF7F2] p-0.5 text-xs font-bold">
+        <div
+          role="group"
+          aria-label="Filter trip list"
+          className="inline-flex rounded-xl border border-[#E7E0D6] bg-[#FAF7F2] p-0.5 text-xs font-bold"
+        >
           <button
             type="button"
+            aria-pressed={filter === 'worst'}
             onClick={() => setFilter('worst')}
             className={`rounded-lg px-2.5 py-1 transition ${
               filter === 'worst' ? 'bg-[#14191D] text-white' : 'text-[#5C636A]'
@@ -64,6 +61,7 @@ export default function TripProfitList({ trips, losingCount, onUpdateTrip, onDel
           </button>
           <button
             type="button"
+            aria-pressed={filter === 'all'}
             onClick={() => setFilter('all')}
             className={`rounded-lg px-2.5 py-1 transition ${
               filter === 'all' ? 'bg-[#14191D] text-white' : 'text-[#5C636A]'
@@ -96,7 +94,7 @@ export default function TripProfitList({ trips, losingCount, onUpdateTrip, onDel
                         className="rounded-lg bg-[#0F6B5D] p-1 text-white"
                         aria-label="Save trip"
                       >
-                        <Check className="h-3.5 w-3.5" />
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
@@ -104,7 +102,7 @@ export default function TripProfitList({ trips, losingCount, onUpdateTrip, onDel
                         className="rounded-lg bg-slate-200 p-1 text-slate-700"
                         aria-label="Cancel edit"
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -149,37 +147,46 @@ export default function TripProfitList({ trips, losingCount, onUpdateTrip, onDel
                     <p className="truncate text-xs text-[#5C636A]">
                       Paid ₹{Math.round(trip.grossPay)}, cut ₹{Math.round(trip.deduction)}, fuel+wear
                       ₹{Math.round(trip.fuelCost + trip.wearCost)}
+                      {trip.isLoss ? ' • Cost > pay' : ''}
                     </p>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5">
                     <span
-                      className={`tabular-nums rounded-lg px-2.5 py-1 text-xs font-extrabold ${
+                      className={`tabular-nums inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold ${
                         trip.isLoss
                           ? 'bg-[#FDECE6] text-[#B93C10]'
                           : 'bg-[#E6F4F1] text-[#0F6B5D]'
                       }`}
                     >
-                      {formatNetRs(trip.netProfit)}
+                      {trip.isLoss ? (
+                        <TrendingDown className="h-3 w-3" aria-hidden="true" />
+                      ) : (
+                        <TrendingUp className="h-3 w-3" aria-hidden="true" />
+                      )}
+                      {formatSignedNetRs(trip.netProfit)}
+                      <span className="sr-only">
+                        {trip.isLoss ? ' (loss)' : ' (profit)'}
+                      </span>
                     </span>
 
                     <button
                       type="button"
                       onClick={() => startEdit(trip)}
                       className="rounded-lg p-1 text-[#8C939B] hover:bg-white hover:text-[#14191D]"
-                      aria-label="Edit trip"
+                      aria-label={`Edit ${trip.day} trip`}
                       title="Edit trip"
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => onDeleteTrip(trip.id)}
                       className="rounded-lg p-1 text-[#8C939B] hover:bg-white hover:text-[#B93C10]"
-                      aria-label="Remove trip"
+                      aria-label={`Remove ${trip.day} trip`}
                       title="Remove trip"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
