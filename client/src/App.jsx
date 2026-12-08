@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2, Square } from 'lucide-react';
+import { Volume2, Square, Camera, FileSpreadsheet, Play } from 'lucide-react';
 import { DEFAULT_ASSUMPTIONS, VEHICLE_PRESETS } from './config/vehiclePresets';
 import { SAMPLE_WEEK } from './data/sampleWeek';
 import { calculateTrueTake, simulateSkipThreshold } from './engine/calcTrueTake';
@@ -32,9 +32,10 @@ export default function App() {
     }
   });
 
-  const [trips, setTrips] = useState(SAMPLE_WEEK.trips);
-  const [activeTab, setActiveTab] = useState('sample');
-  const [dataSourceLabel, setDataSourceLabel] = useState(SAMPLE_WEEK.label);
+  // Start completely fresh with zero pre-loaded trips until the worker adds data or loads Sample Week
+  const [trips, setTrips] = useState([]);
+  const [activeTab, setActiveTab] = useState('screenshots');
+  const [dataSourceLabel, setDataSourceLabel] = useState('');
   const [apiOnline, setApiOnline] = useState(false);
 
   // Live What-If slider threshold (₹/km)
@@ -142,6 +143,19 @@ export default function App() {
     setTrips((prev) => prev.filter((t) => t.id !== tripId));
   };
 
+  const handleStartFresh = () => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+    stopSpeaking();
+    setIsProcessing(false);
+    setTrips([]);
+    setDataSourceLabel('');
+    setExplanation('');
+    setIsReceiptOpen(false);
+    setAssumptions(DEFAULT_ASSUMPTIONS);
+    setMinPayPerKm(9);
+  };
+
   const report = useMemo(
     () => calculateTrueTake(trips, assumptions),
     [trips, assumptions]
@@ -230,6 +244,7 @@ export default function App() {
         dataSourceLabel={dataSourceLabel}
         hasTrips={trips.length > 0}
         apiOnline={apiOnline}
+        onStartFresh={handleStartFresh}
       />
 
       {/* Main workspace hidden when printing the 1-page receipt */}
@@ -253,24 +268,49 @@ export default function App() {
           />
         </aside>
 
-        {/* RIGHT PANEL: Staged Animation OR Full Interactive Output */}
+        {/* RIGHT PANEL: Staged Animation OR Clean Empty State OR Full Interactive Output */}
         <section className="space-y-5 lg:col-span-8" aria-label="Earnings breakdown">
           {isProcessing ? (
             <ProcessingBanner stageIndex={stageIndex} />
           ) : trips.length === 0 ? (
-            <div className="rounded-2xl border-2 border-dashed border-[#D6CEC2] bg-white p-10 text-center">
-              <p className="text-lg font-bold text-[#14191D]">No trips loaded yet</p>
-              <p className="mt-1 text-sm text-[#5C636A]">
-                Select <strong>Sample week</strong>, upload a <strong>Screenshot</strong>, or import
-                a <strong>CSV</strong> on the left to calculate your real take-home pay.
+            <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D6CEC2] bg-white p-8 text-center sm:p-12">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#14191D] text-lg font-extrabold text-[#F5A623]">
+                ₹
+              </div>
+              <h2 className="mt-4 text-xl font-extrabold text-[#14191D] sm:text-2xl">
+                Ready to see your real take-home pay
+              </h2>
+              <p className="mt-2 max-w-md text-sm text-[#5C636A]">
+                No sample or random numbers are loaded. Upload an earnings screenshot, import a CSV,
+                type a trip manually, or test with our labeled sample week.
               </p>
-              <button
-                type="button"
-                onClick={handleLoadSampleWeek}
-                className="mt-4 rounded-xl bg-[#B93C10] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#9E320C]"
-              >
-                Load sample week
-              </button>
+
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('screenshots')}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#DDD5C9] bg-[#FAF7F2] px-4 py-2.5 text-sm font-bold text-[#14191D] hover:bg-[#F3EDE3]"
+                >
+                  <Camera className="h-4 w-4 text-[#0F6B5D]" />
+                  Upload screenshots
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('csv')}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#DDD5C9] bg-[#FAF7F2] px-4 py-2.5 text-sm font-bold text-[#14191D] hover:bg-[#F3EDE3]"
+                >
+                  <FileSpreadsheet className="h-4 w-4 text-[#0F6B5D]" />
+                  Import CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLoadSampleWeek}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#B93C10] px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-[#9E320C]"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  Load sample week
+                </button>
+              </div>
             </div>
           ) : (
             <>
